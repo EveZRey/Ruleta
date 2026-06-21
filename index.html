@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruleta de Premios Secreta</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            background-color: #0f172a;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 30px auto;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ef4444;
+            z-index: 10;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #334155;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            background: conic-gradient(
+                #ff595e 0deg 36deg,
+                #ffca3a 36deg 72deg,
+                #8ac926 72deg 108deg,
+                #1982c4 108deg 144deg,
+                #6a4c93 144deg 180deg,
+                #ff9f1c 180deg 216deg,
+                #2ec4b6 216deg 252deg,
+                #e71d36 252deg 288deg,
+                #f4d35e 288deg 324deg,
+                #9d4edd 324deg 360deg
+            );
+            position: relative;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.1, 1);
+        }
+
+        .slice-text {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            left: 50%;
+            top: 50%;
+            margin-left: -25px;
+            margin-top: -25px;
+            text-align: center;
+            line-height: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .result-box {
+            background-color: #334155;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px dashed var(--primary);
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        .result-box h3 {
+            color: #cbd5e1;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .result-box .prize {
+            font-size: 1.8rem;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid #fff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="step-login">
+        <h1>¡Bienvenido!</h1>
+        <p class="subtitle">Ingresa un nombre.</p>
+
+        <div class="input-group">
+            <label for="nombre">Nombre Completo</label>
+            <input type="text" id="nombre" placeholder="Ej. Juan Pérez" autocomplete="off" />
+        </div>
+
+        <button id="btn-continuar">Ir a la Ruleta</button>
+    </div>
+
+    <div class="container hidden" id="step-roulette">
+        <h1 id="user-greeting">¡Mucha suerte!</h1>
+        <p class="subtitle">Gira la ruleta para revelar 1 de los 10 premios secretos.</p>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel"></div>
+        </div>
+
+        <button id="btn-spin">¡Girar Ruleta!</button>
+
+        <div class="result-box hidden" id="result-display">
+            <h3>Tu premio es:</h3>
+            <div class="prize" id="prize-text">---</div>
+            <p class="subtitle" style="margin-top: 15px; margin-bottom: 0" id="status-text"></p>
+        </div>
+    </div>
+
+    <script>
+        const premiosSecretos = [
+            "Coito",
+            "Besos",
+            "Salida",
+            "Cine",
+            "Faje",
+            "Una cita",
+            "Banquetear",
+            "Ir a un museo",
+            "Tu eliges",
+            "Nada",
+        ];
+
+        const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxay8Z-JvHa54hvA3iUh5_h3ofw4nm_ifKQLUwgFBJLX2HwHaShEW0umsQAicLi8ATclQ/exec";
+
+        const stepLogin = document.getElementById("step-login");
+        const stepRoulette = document.getElementById("step-roulette");
+        const inputNombre = document.getElementById("nombre");
+        const btnContinuar = document.getElementById("btn-continuar");
+        const userGreeting = document.getElementById("user-greeting");
+        const wheel = document.getElementById("wheel");
+        const btnSpin = document.getElementById("btn-spin");
+        const resultDisplay = document.getElementById("result-display");
+        const prizeText = document.getElementById("prize-text");
+        const statusText = document.getElementById("status-text");
+
+        let userName = "";
+        let isSpinning = false;
+
+        function crearInterrogaciones() {
+            const anguloPorRebanada = 360 / premiosSecretos.length;
+            for (let i = 0; i < premiosSecretos.length; i++) {
+                const span = document.createElement("div");
+                span.className = "slice-text";
+                span.innerText = "?";
+                const angulo = i * anguloPorRebanada + anguloPorRebanada / 2;
+                span.style.transform = `rotate(${angulo}deg) translateY(-100px) rotate(${-angulo}deg)`;
+                wheel.appendChild(span);
+            }
+        }
+        crearInterrogaciones();
+
+        btnContinuar.addEventListener("click", () => {
+            userName = inputNombre.value.trim();
+            if (userName === "") {
+                alert("Por favor, ingresa tu nombre para continuar.");
+                return;
+            }
+            userGreeting.innerText = `¡Mucha suerte, ${userName}!`;
+            stepLogin.classList.add("hidden");
+            stepRoulette.classList.remove("hidden");
+        });
+
+        btnSpin.addEventListener("click", () => {
+            if (isSpinning) return;
+            isSpinning = true;
+            btnSpin.disabled = true;
+            btnSpin.innerText = "Girando...";
+
+            const winIndex = Math.floor(Math.random() * premiosSecretos.length);
+            const premioGanado = premiosSecretos[winIndex];
+
+            const anguloPorRebanada = 360 / premiosSecretos.length;
+            const offsetCentro = anguloPorRebanada / 2;
+
+            const rotacionBase = 3600;
+            const gradosAterrizaje = 360 - winIndex * anguloPorRebanada - offsetCentro;
+            const rotacionTotal = rotacionBase + gradosAterrizaje;
+
+            wheel.style.transform = `rotate(${rotacionTotal}deg)`;
+
+            setTimeout(() => {
+                mostrarResultado(premioGanado);
+            }, 4000);
+        });
+
+        function mostrarResultado(premio) {
+            resultDisplay.classList.remove("hidden");
+            prizeText.innerText = premio;
+            statusText.innerHTML = '<span class="loader"></span> Registrando tu entrada en el sistema...';
+            btnSpin.classList.add("hidden"); 
+
+            guardarEnBaseDeDatos(userName, premio);
+        }
+
+        function guardarEnBaseDeDatos(nombre, premio) {
+            const formData = new URLSearchParams();
+            formData.append("nombre", nombre);
+            formData.append("premio", premio);
+
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: "POST",
+                body: formData,
+            })
+            .then((response) => {
+                statusText.innerHTML = "✅ ¡Registro de entrada guardado con éxito!";
+                statusText.style.color = "#10B981";
+            })
+            .catch((error) => {
+                console.error("Error:", error);
+                statusText.innerHTML = "⚠️ Hubo un error al guardar, pero tu premio es válido. Toma captura.";
+                statusText.style.color = "#EF4444";
+            });
+        }
+    </script>
+</body>
+</html>
